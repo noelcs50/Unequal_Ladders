@@ -1,0 +1,7 @@
+id,label,note,estimate_pts,se_pts,mean_pts
+all,All children,Grandmothers did not finish high school,-12.5,4.0,28.3
+male,Boys,Grandmothers did not finish high school,-22.9,6.0,40.1
+female,Girls,Grandmothers did not finish high school,-2.9,4.6,16.6
+black,Black children,Grandmothers did not finish high school,-6.1,4.5,28.1
+nonblack,Non-Black children,Grandmothers did not finish high school,-19.7,6.6,28.5
+placebo,Comparison group (placebo),Grandmothers finished more than high school,0.8,4.3,22.3

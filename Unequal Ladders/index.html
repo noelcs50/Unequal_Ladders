@@ -1,0 +1,845 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Unequal Ladders</title>
+<meta name="description" content="A data story about how adult income and incarceration differ by race, gender and parent income in the United States, using Opportunity Insights data.">
+    <meta name="theme-color" content="#0A0E22" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#F4F1E8" media="(prefers-color-scheme: light)">
+
+    <!-- Link preview when the page is shared. preview.png is a 1200×630 screenshot of the opening
+         section. Once the site is hosted, change og:image to the full URL (e.g. https://…/preview.png),
+         since some sites (Facebook, LinkedIn) ignore relative image paths. -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Unequal Ladders">
+    <meta property="og:description" content="A Black child from the 75th income percentile ends up with less household income than a White child from the 25th. Explore how race, gender and place shape economic mobility.">
+    <meta property="og:image" content="preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Headline: A Black child from the 75th income percentile ends up with less household income than a White child from the 25th.">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <!-- Fonts: Rubik (headings + text) and Bebas Neue (big poster numbers and labels) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rubik:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+
+    <!-- Our styles -->
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Light / dark mode: runs before the page draws, so there is no flash of the wrong theme -->
+    <script src="js/theme.js"></script>
+<!-- ===================================================================
+     0. INTRO (js/intro.js): money and handcuffs, then three questions about
+        the reader's own picture of income and incarceration, then what this
+        site is for. Only then does the story start.
+     =================================================================== -->
+<section class="intro" id="intro" aria-label="Phase 1: your view" data-phase="1">
+    <button class="intro-skip" id="intro-skip">Skip to the data →</button>
+
+    <!-- Stage 1: money and handcuffs -->
+    <div class="intro-stage" id="intro-art" aria-hidden="false">
+        <div class="intro-art anim">
+            <svg viewBox="0 0 260 200" role="img" aria-label="A stack of dollar bills">
+                <g id="intro-bills"></g>
+            </svg>
+            <div class="vs">and</div>
+            <svg viewBox="0 0 260 200" role="img" aria-label="A pair of handcuffs">
+                <g class="cuffs-g">
+                    <path class="cuff-link" d="M112 92 q8 -14 18 0 q8 14 18 0"/>
+                    <circle class="cuff" cx="78" cy="110" r="38"/>
+                    <circle class="cuff-inner" cx="78" cy="110" r="27"/>
+                    <circle class="cuff" cx="182" cy="110" r="38"/>
+                    <circle class="cuff-inner" cx="182" cy="110" r="27"/>
+                    <rect x="100" y="80" width="16" height="18" rx="3" fill="#5E6582"/>
+                    <rect x="144" y="80" width="16" height="18" rx="3" fill="#5E6582"/>
+                </g>
+            </svg>
+        </div>
+        <p class="intro-tag"><span class="money">Money</span> should change where a child ends up. <span class="cuffs">Does it?</span></p>
+    </div>
+
+    <!-- Stages 2-4: three questions (filled by intro.js) -->
+    <div class="intro-stage" id="intro-quiz" hidden aria-live="polite"></div>
+
+    <!-- Stage 5: what this site is -->
+    <div class="intro-stage purpose" id="intro-purpose" hidden>
+        <p class="eyebrow">Before you start · A briefing for community leaders</p>
+        <h2>What this briefing is, and how to use it</h2>
+        <p class="quiz-score" id="intro-score"></p>
+        <div class="purpose-grid">
+            <div class="purpose-card">
+                <h3>The data</h3>
+                <p>Opportunity Insights followed about 20 million Americans born 1978–1983. It links how much their
+                    parents earned when they were kids to how they did as adults: their income, and whether they were in
+                    prison or jail.</p>
+            </div>
+            <div class="purpose-card">
+                <h3>The finding</h3>
+                <p><strong>Equal family income does not produce equal outcomes.</strong> Black and White children raised at the
+                    same income level end up far apart as adults, in earnings and in incarceration, and the gap is largest for boys.</p>
+            </div>
+            <div class="purpose-card">
+                <h3>How to use it</h3>
+                <p>Look up your county, see which children carry the gap locally, and use the evidence on what works to plan
+                    prevention, with the outcomes to track. Phase 3 turns the findings into an action plan.</p>
+            </div>
+        </div>
+        <button class="btn-primary" id="intro-start">Enter Phase 2: the data →</button>
+    </div>
+</section>
+
+<!-- ===================================================================
+     TITLE SLIDE
+     =================================================================== -->
+<header class="title-slide" id="title" data-phase="2">
+    <p class="eyebrow">CS 1710 · A data story</p>
+    <h1 class="title" aria-label="Unequal Ladders">Unequal <span aria-hidden="true">La<span class="dd-anchor"><svg class="dd-rungs" aria-hidden="true"></svg></span>dders</span></h1>
+    <!-- The "dd" is the real Fraunces text; js/titleLadder.js draws ladder rungs
+         between the two d stems, measured from the font itself. -->
+    <p class="subtitle">
+        Two children grow up in families with the same income. Do they end up in the same place as adults?
+        Not if one is Black and the other is White.
+    </p>
+    <p class="byline">A data briefing for community leaders, educators and policymakers | Kim Cortes-Martinez · Jacari Dillard · Noel Mendez</p>
+    <p class="present-tip">Presenting? Use the <kbd>←</kbd> <kbd>→</kbd> keys to step through the views of the chart on screen.</p>
+    <p class="scroll-cue">Scroll to begin ↓</p>
+</header>
+
+<!-- ===================================================================
+     1. HOOK
+     All numbers in <span data-stat="..."> are filled in by main.js from
+     the CSV data, so the text always matches the data.
+     =================================================================== -->
+<section class="hook" id="hook" data-phase="2">
+    <h2 class="hook-title">
+        A Black child from the <span class="hl-black">75th</span> income percentile ends up with
+        <em>less</em> household income than a White child from the <span class="hl-white">25th</span>.
+    </h2>
+
+
+    <!-- The story in one picture (flat illustration): the Black child's ladder starts in a pit, so on the
+         75th rung the child stands at about the same height as the White child on the 25th rung.
+         Rung height = parent income percentile (2.6px per percentile); the pit is 50 percentiles deep. -->
+    <figure class="ladder-scene" aria-label="Illustration: two ladders. The Black child's ladder starts in a pit, so standing on the 75th rung the child reaches about the same height as the White child on the 25th rung of a ladder on level ground.">
+        <svg viewBox="0 0 800 470" role="img" aria-hidden="true">
+            <rect class="ls-pit" x="150" y="300" width="190" height="140"/>
+            <path class="ls-ground" d="M0 300 H150 V440 H340 V300 H800 V470 H0 Z"/>
+            <g class="ls-ladder ls-black">
+                <rect class="ls-rail" x="211" y="180" width="9" height="260" rx="3"/>
+                <rect class="ls-rail" x="270" y="180" width="9" height="260" rx="3"/>
+                <rect class="ls-rung" x="218" y="411" width="54" height="6" rx="2"/><rect class="ls-rung" x="218" y="385" width="54" height="6" rx="2"/><rect class="ls-rung" x="218" y="359" width="54" height="6" rx="2"/><rect class="ls-rung" x="218" y="333" width="54" height="6" rx="2"/><rect class="ls-rung" x="218" y="307" width="54" height="6" rx="2"/><rect class="ls-rung" x="218" y="281" width="54" height="6" rx="2"/><rect class="ls-rung" x="218" y="255" width="54" height="6" rx="2"/><rect class="ls-rung" x="218" y="229" width="54" height="6" rx="2"/><rect class="ls-rung" x="218" y="203" width="54" height="6" rx="2"/><rect class="ls-rung" x="218" y="177" width="54" height="6" rx="2"/>
+            </g>
+            <g class="ls-ladder ls-white">
+                <rect class="ls-rail" x="526" y="40" width="9" height="260" rx="3"/>
+                <rect class="ls-rail" x="585" y="40" width="9" height="260" rx="3"/>
+                <rect class="ls-rung" x="533" y="271" width="54" height="6" rx="2"/><rect class="ls-rung" x="533" y="245" width="54" height="6" rx="2"/><rect class="ls-rung" x="533" y="219" width="54" height="6" rx="2"/><rect class="ls-rung" x="533" y="193" width="54" height="6" rx="2"/><rect class="ls-rung" x="533" y="167" width="54" height="6" rx="2"/><rect class="ls-rung" x="533" y="141" width="54" height="6" rx="2"/><rect class="ls-rung" x="533" y="115" width="54" height="6" rx="2"/><rect class="ls-rung" x="533" y="89" width="54" height="6" rx="2"/><rect class="ls-rung" x="533" y="63" width="54" height="6" rx="2"/><rect class="ls-rung" x="533" y="37" width="54" height="6" rx="2"/>
+            </g>
+            <line class="ls-level" x1="170" x2="650" y1="100" y2="100"/>
+            <text class="ls-level-label" x="172" y="88" text-anchor="start">About the same height as adults</text>
+            <g transform="translate(245,245) scale(1.25)"><g class="kid kid-black">
+                <rect class="kid-leg" x="-11" y="-36" width="9" height="36" rx="4"/>
+                <rect class="kid-leg" x="2" y="-36" width="9" height="36" rx="4"/>
+                <path class="kid-arm" d="M-13 -68 L-27 -92"/>
+                <path class="kid-arm" d="M13 -68 L27 -92"/>
+                <rect class="kid-shirt" x="-17" y="-80" width="34" height="48" rx="11"/>
+                <circle class="kid-head" cx="0" cy="-97" r="16"/>
+            </g></g>
+            <g transform="translate(560,235) scale(1.25)"><g class="kid kid-white">
+                <rect class="kid-leg" x="-11" y="-36" width="9" height="36" rx="4"/>
+                <rect class="kid-leg" x="2" y="-36" width="9" height="36" rx="4"/>
+                <path class="kid-arm" d="M-13 -68 L-27 -92"/>
+                <path class="kid-arm" d="M13 -68 L27 -92"/>
+                <rect class="kid-shirt" x="-17" y="-80" width="34" height="48" rx="11"/>
+                <circle class="kid-head" cx="0" cy="-97" r="16"/>
+            </g></g>
+            <g class="ls-tag" transform="translate(292,232)"><rect width="66" height="28" rx="8"/><text x="33" y="20" text-anchor="middle">75th</text></g>
+            <g class="ls-tag" transform="translate(607,222)"><rect width="66" height="28" rx="8"/><text x="33" y="20" text-anchor="middle">25th</text></g>
+            <text class="ls-caption" x="245" y="462" text-anchor="middle">Black child · ladder starts in a pit</text>
+            <text class="ls-caption" x="560" y="330" text-anchor="middle">White child · level ground</text>
+            <text class="ls-caption ls-small" x="560" y="354" text-anchor="middle">Rungs = parents' income percentile</text>
+        </svg>
+    </figure>
+    <div class="hook-compare" aria-label="Comparison of adult household income">
+        <div class="hook-card">
+            <div class="hook-who"><span class="swatch" style="background: var(--race-black)"></span>Black child · parents at the 75th percentile</div>
+            <div class="hook-num" data-stat="hook-black75">…</div>
+            <div class="hook-sub">adult household income</div>
+        </div>
+        <div class="hook-vs">vs.</div>
+        <div class="hook-card">
+            <div class="hook-who"><span class="swatch" style="background: var(--race-white)"></span>White child · parents at the 25th percentile</div>
+            <div class="hook-num" data-stat="hook-white25">…</div>
+            <div class="hook-sub">adult household income</div>
+        </div>
+    </div>
+
+</section>
+
+<main>
+
+    <!-- ===================================================================
+         One idea per screen: a heading, then the chart with a side column on its
+         left (sticky, so it stays in view with the chart): the takeaway card and
+         the "Explore it yourself" drawer with the chart's controls. Notes and
+         definitions live in "Source and notes" under the chart.
+         =================================================================== -->
+
+    <!-- INSIGHT 1. INCOME LADDER (Functional vis #1 + novel "equivalent rung" view) -->
+    <section class="story" id="ladder" data-phase="2">
+        <p class="step">Insight 1 · How big is the gap?</p>
+        <h2>Everyone climbs with parent income, but Black children climb less</h2>
+
+        <div class="viz-layout">
+            <div class="viz-side">
+                <aside class="takeaway" id="ladder-takeaway" aria-live="polite"></aside>
+                <details class="explore">
+                    <summary>Filters &amp; detail</summary>
+                    <div class="explore-body">
+                        <div class="controls">
+                            <div class="control">
+                                <span class="control-label">Adult outcome</span>
+                                <div class="btn-group" id="ladder-measure" role="group" aria-label="Adult outcome">
+                                    <button data-value="hh_income" class="active">Household income</button>
+                                    <button data-value="incarceration_pct">Incarceration rate</button>
+                                </div>
+                            </div>
+                            <div class="control">
+                                <span class="control-label">Who</span>
+                                <div class="btn-group" id="ladder-gender" role="group" aria-label="Boys or girls">
+                                    <button data-value="pooled" class="active">All children</button>
+                                    <button data-value="male"><span data-icon="male"></span>Boys</button>
+                                    <button data-value="female"><span data-icon="female"></span>Girls</button>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="hint">Hover a line for the <em>equivalent rung</em>; click to pin.</p>
+                    </div>
+                </details>
+            </div>
+            <div class="viz-main">
+                <div class="legend" id="ladder-legend"></div>
+                <div id="ladder-chart" role="figure" aria-label="Line chart: adult outcome by parents' income percentile, for Black and White children. Black children have lower adult household income than White children at every parent income level." class="chart"></div>
+                <div id="ladder-rung" class="rung-panel" aria-live="polite"></div>
+
+
+                <p class="for-leaders"><b>For leaders</b>Raising family income helps every child, but it does not close racial gaps on its own. Pair income supports with targeted opportunity programs.</p>
+                <details class="source">
+                    <summary>Source and notes</summary>
+                    <p>
+                        Chetty, Hendren, Jones &amp; Porter (2020), “Race and Economic Opportunity in the United States,”
+                        Online Data Table 1 (national, children born 1978–1983). Parents' income is ranked when the child was growing up.
+                        Adult household income is the mean percentile rank at ages ~31–37, converted to 2015 dollars with the Opportunity
+                        Insights percentile-to-dollar crosswalk. Incarceration = share in prison or jail on April 1, 2010 (ages ~27–32).
+                        Black and White children only: they are the two groups published for every outcome. “Boys” and “girls” are
+                        children followed into adulthood.
+                    </p>
+                </details>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- INSIGHT 2. DOLLAR STACKS (Functional vis #2) -->
+    <section class="story" id="gap" data-phase="2">
+        <p class="step">Insight 2 · Does more family income close it?</p>
+        <h2>Richer parents don't close the gap: in dollars, it gets <em>wider</em></h2>
+
+        <div class="viz-layout">
+            <div class="viz-side">
+                <aside class="takeaway" id="gap-takeaway" aria-live="polite"></aside>
+                <details class="explore">
+                    <summary>Filters &amp; detail</summary>
+                    <div class="explore-body">
+                        <div class="controls">
+                            <div class="control">
+                                <span class="control-label">Adult outcome</span>
+                                <div class="btn-group" id="gap-outcome" role="group" aria-label="Adult outcome">
+                                    <button data-value="hh_income" class="active">Household income</button>
+                                    <button data-value="jail_male"><span data-icon="male"></span>Incarceration: boys</button>
+                                    <button data-value="jail_female"><span data-icon="female"></span>Incarceration: girls</button>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="hint">Hover the chart for exact values.</p>
+                    </div>
+                </details>
+            </div>
+            <div class="viz-main">
+                <div class="legend" id="gap-legend"></div>
+                <div id="gap-chart" role="figure" aria-label="Chart comparing Black and White adult outcomes at each parents' income level. Household income is drawn as stacks of dollar bills: the White stack is taller at every level and the gap grows as parent income rises." class="chart"></div>
+
+
+                <p class="for-leaders"><b>For leaders</b>The gap persists, and widens in dollars, in higher-income families too, so equity work can't focus only on low-income neighborhoods.</p>
+                <details class="source">
+                    <summary>Source and notes</summary>
+                    <p>
+                        Chetty et al. (2020), Online Data Table 1. The gap is White adults' income minus Black adults' income for
+                        children whose parents had the <em>same</em> income percentile. National incarceration rates by parent
+                        percentile are not published for Hispanic, Asian or AIAN children, so this chart compares Black and White children only.
+                    </p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- INSIGHT 3a. COUNTY MAP -->
+    <section class="story" id="county" data-phase="2">
+        <p class="step">Insight 3 · Where?</p>
+        <h2>The gap is different from place to place</h2>
+
+        <div class="viz-layout">
+            <div class="viz-side">
+                <aside class="takeaway" id="map-takeaway" aria-live="polite"></aside>
+            </div>
+            <div class="viz-main">
+                <form class="county-lookup" id="county-lookup" autocomplete="off">
+                    <label for="county-search">Find your county</label>
+                    <input id="county-search" list="county-list" placeholder="e.g. Cook County, IL" aria-describedby="county-lookup-msg">
+                    <datalist id="county-list"></datalist>
+                    <button class="btn-primary" type="submit">Show</button>
+                    <span class="county-lookup-msg" id="county-lookup-msg" aria-live="polite"></span>
+                </form>
+                <div class="legend" id="county-map-legend"></div>
+                <div id="county-map" role="figure" aria-label="Map of U.S. counties shaded by the White minus Black adult household income gap for children whose parents were at the 25th percentile. Counties without enough data are gray. The ranking below lists the biggest and smallest gaps." class="chart">
+                    <div class="map-zoom" id="county-map-zoom" role="group" aria-label="Map zoom">
+                        <button data-zoom="in" aria-label="Zoom in" title="Zoom in">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                        </button>
+                        <button data-zoom="out" aria-label="Zoom out" title="Zoom out">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+                        </button>
+                        <button data-zoom="reset" aria-label="Reset zoom" title="Reset zoom">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <p class="chart-note pin-status" id="county-map-pin" aria-live="polite"></p>
+                <div class="county-profile" id="county-profile" aria-live="polite" hidden></div>
+
+                <p class="for-leaders"><b>For leaders</b>The gap varies widely by county, so local conditions and local policy matter. Look up your county to see where it stands.</p>
+                <details class="source">
+                    <summary>Source and notes</summary>
+                    <p id="county-map-note"></p>
+                    <p>
+                        Hover a county for its numbers; click to pin it. Zoom with the buttons, a pinch, or Ctrl/⌘ + scroll; drag to move.
+                        Opportunity Atlas county outcomes, parents at the 25th percentile. Ranks converted to 2015 dollars. Counties with fewer
+                        than 100 Black children in the sample are gray (“not enough data”). Colors stop at the 95th percentile of the gap, so larger gaps
+                        share the strongest shade. In dark mode brighter = bigger gap; in light mode darker = bigger gap. County shapes: us-atlas (U.S. Census Bureau cartographic boundaries, 2017); Puerto Rico is not shown.
+                    </p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- INSIGHT 3b. BIGGEST AND SMALLEST GAPS (linked to the map's zoom) -->
+    <section class="story story-tight" id="ranked" data-phase="2">
+        <div class="county-rank" id="county-rank" aria-live="polite"></div>
+    </section>
+
+    <!-- INSIGHT 3c. COUNTY EXPLORER: an optional deep dive -->
+    <section class="story story-tight" id="explorer-section" data-phase="2">
+        <details class="extra deep-dive" id="explorer-dive">
+            <summary><span id="explorer">Deep dive: the county explorer</span> <small>incarceration by race, gender and county</small></summary>
+            <div class="extra-body">
+                <div class="viz-layout">
+                    <div class="viz-side">
+                <aside class="takeaway" id="explorer-takeaway" aria-live="polite"></aside>
+                <div class="controls">
+                            <div class="control">
+                                <span class="control-label">Group</span>
+                                <div class="btn-group" id="county-race" role="group" aria-label="Group">
+                                    <button data-value="black" class="active">Black</button>
+                                    <button data-value="white">White</button>
+                                </div>
+                            </div>
+                            <div class="control">
+                                <span class="control-label">Who</span>
+                                <div class="btn-group" id="county-gender" role="group" aria-label="Boys or girls">
+                                    <button data-value="male" class="active"><span data-icon="male"></span>Boys</button>
+                                    <button data-value="female"><span data-icon="female"></span>Girls</button>
+                                </div>
+                            </div>
+                        </div>
+            </div>
+                    <div class="viz-main">
+                        <p class="stat stat-callout"><span id="county-stat" aria-live="polite"></span>
+                            <button class="btn" id="county-sel-clear" hidden>Clear selection</button></p>
+                        <div id="county-scatter" role="figure" aria-label="Scatterplot of counties: the group's share of the county's children against its adult incarceration rate. The sentence above summarizes the counties shown." aria-describedby="county-stat" class="chart"></div>
+                        <p class="hint">Each dot is a county. Hover for its name; click to pin it (big black dot); drag a box to compare boys and girls there below.</p>
+
+                        <h3 class="sub-head" id="county-gap-title">Boys vs. girls, all counties</h3>
+                        <div class="legend">
+                            <span class="legend-item"><span data-icon="male"></span>Boys</span>
+                            <span class="legend-item"><span data-icon="female"></span>Girls</span>
+                        </div>
+                        <div id="county-gap" role="figure" aria-label="Chart: adult incarceration of boys and girls for Black, White and all children, across all counties or the selected counties." aria-describedby="county-gap-title" class="chart"></div>
+                        <p class="for-leaders"><b>For leaders</b>County-wide averages can hide high incarceration for Black boys where they are a minority. Ask for local data broken out by race and gender.</p>
+                        <details class="source">
+                            <summary>Source and notes</summary>
+                            <p>
+                                Further right: the group is a bigger share of the county's children. Higher: more of them were in prison or
+                                jail as adults in 2010 (parents at the 25th percentile). Opportunity Atlas county outcomes (Chetty, Friedman,
+                                Hendren, Jones &amp; Porter, 2018); county names from the Opportunity Atlas all-indicators county file.
+                                The shaded corner uses the average rate across the counties shown as its cutoff. “Share of children” is the group's
+                                share of all children in the county's Atlas sample, a stand-in for population share. Averages are weighted by the
+                                number of children. Groups with fewer than 100 children in a county are hidden; negative estimates are shown as 0.
+                                The boys vs. girls axis is fixed (0 to the highest county rate), so it never jumps while you hover.
+                            </p>
+                        </details>
+                    </div>
+                </div>
+            </div>
+        </details>
+    </section>
+
+    <!-- INSIGHT 4. WHO CARRIES IT: Black and White boys and girls, income + incarceration -->
+    <section class="story" id="gender" data-phase="2">
+        <p class="step">Insight 4 · Who carries it?</p>
+        <h2>Black and White girls grow up to earn about the same. Black and White boys do not.</h2>
+
+        <div class="viz-layout">
+            <div class="viz-side">
+                <aside class="takeaway" id="rank-takeaway" aria-live="polite"></aside>
+                <details class="explore">
+                    <summary>Filters &amp; detail</summary>
+                    <div class="explore-body">
+                        <div class="controls">
+                            <div class="control">
+                                <span class="control-label">Adult income</span>
+                                <div class="btn-group" id="rank-measure" role="group" aria-label="Adult income">
+                                    <button data-value="indiv_income" class="active">Own earnings</button>
+                                    <button data-value="hh_income">Household income</button>
+                                </div>
+                            </div>
+                            <div class="pct-slider" id="rank-slider"></div>
+                        </div>
+                        <p class="chart-note" id="rank-note" aria-live="polite"></p>
+                    </div>
+                </details>
+            </div>
+            <div class="viz-main">
+                <div class="legend" id="rank-legend"></div>
+                <div id="rank-chart" role="figure" aria-label="Ranking of Black and White boys and girls by adult income at the chosen parents' income percentile, with each group's incarceration rate beside it." class="chart"></div>
+
+
+                <p class="for-leaders"><b>For leaders</b>Earnings and incarceration gaps are concentrated among boys. Prevention can focus on boys' school engagement and early work experience, without leaving girls out.</p>
+                <details class="source">
+                    <summary>Source and notes</summary>
+                    <p>
+                        <strong>Own earnings</strong> = what the adult earns themselves. <strong>Household income</strong> = their
+                        earnings plus a spouse's or partner's. Incarceration = share in prison or jail on April 1, 2010.
+                        Chetty et al. (2020), Online Data Table 1; ranks converted to 2015 dollars with the Opportunity Insights crosswalk.
+                        Only Black and White children are published separately for boys and girls.
+                    </p>
+                </details>
+            </div>
+        </div>
+
+        <!-- Extra (optional) chart: all five races. Not part of the main walk-through. -->
+        <details class="extra" id="extra-races">
+            <summary>Extra: how wide is the disparity across all five races? <small>(household income)</small></summary>
+            <div class="extra-body">
+                <div class="controls">
+                    <div class="pct-slider" id="rank-race-slider"></div>
+                </div>
+                <div class="legend" id="rank-race-legend"></div>
+                <div id="rank-chart-race" role="figure" aria-label="Sorted bar chart ranking all five races by adult household income at the chosen parents' income percentile. The note below names the highest and lowest groups." aria-describedby="rank-race-note" class="chart"></div>
+                <p class="chart-note" id="rank-race-note" aria-live="polite"></p>
+                <details class="source">
+                    <summary>Source and notes</summary>
+                    <p>
+                        Household income is the only outcome published for all five groups, boys and girls combined. Many Asian
+                        children in the data have immigrant mothers: among Asian children whose mothers were born in the U.S., household income
+                        at the 25th percentile is $42.3k rather than $50.8k (Table 1, children of U.S.-born mothers).
+                    </p>
+                </details>
+            </div>
+        </details>
+    </section>
+
+    <!-- MAIN MESSAGE -->
+    <section class="message" id="message" data-phase="2">
+        <p class="eyebrow">The main message</p>
+        <h2 class="message-title">More family income lifts everyone, but it <em>doesn't close the gap</em>.</h2>
+        <p class="message-sub">
+            A Black child raised at the 75th percentile ends up with <span class="hl-black" data-stat="hook-black75">…</span>
+            in adult household income. A White child raised at the 25th ends up with <span class="hl-white" data-stat="hook-white25">…</span>.
+        </p>
+
+        <div class="message-stats">
+            <div class="message-stat">
+                <span class="info-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.1 0 2.9 6 1.6 6 4.6 0 1.3-1.4 2.3-3 2.3-1.4 0-2.6-.6-3.2-1.6M12 6.5v11"/></svg></span>
+                <div class="message-num" data-stat="men-indiv-gap">…</div>
+                <p>less earned as adults by Black boys than White boys</p>
+            </div>
+            <div class="message-stat">
+                <span class="info-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="7" cy="15" r="4"/><circle cx="17" cy="15" r="4"/><path d="M9.5 11.5c1-2.2 4-2.2 5 0"/></svg></span>
+                <div class="message-num"><span class="hl-black" data-stat="hook-jailB25">…</span></div>
+                <p>of Black boys incarcerated as adults, vs. <span data-stat="hook-jailW25">…</span> of White boys</p>
+            </div>
+            <div class="message-stat">
+                <span class="info-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+                <div class="message-num" data-stat="county-positive">…</div>
+                <p>of <span data-stat="county-n">…</span> counties have a White–Black income gap</p>
+            </div>
+        </div>
+        <p class="message-foot">All three: children whose parents were at the 25th income percentile.</p>
+
+        <div class="phase-next">
+            <p class="bridge">So what can a community do about it? Three studies measured what helps keep children out of the justice system.</p>
+            <button class="btn-primary" data-phase-go="3">Enter Phase 3: what we can do →</button>
+        </div>
+    </section>
+
+    <!-- WHAT HAS WORKED: One Summer Plus summer jobs trial, Chicago 2012 -->
+    <section class="story" id="jobs" data-phase="3">
+        <p class="step">Phase 3 · What has worked</p>
+        <h2>A summer job cut violent-crime arrests by <span data-stat="jobs-pct">…</span></h2>
+
+        <div class="viz-layout">
+            <div class="viz-side">
+                <aside class="takeaway" id="jobs-takeaway" aria-live="polite"></aside>
+                <details class="explore">
+                    <summary>Filters &amp; detail</summary>
+                    <div class="explore-body">
+                        <div class="controls">
+                            <div class="control">
+                                <span class="control-label">Show</span>
+                                <div class="btn-group" id="jobs-display" role="group" aria-label="Show">
+                                    <button data-value="both" class="active">Both groups</button>
+                                    <button data-value="difference">Arrests prevented</button>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="hint">Hover the chart for each month's numbers.</p>
+                    </div>
+                </details>
+            </div>
+            <div class="viz-main">
+                <div class="legend" id="jobs-legend"></div>
+                <div id="jobs-chart" role="figure" aria-label="Line chart of violent-crime arrests per 100 youth over the 16 months after a summer jobs lottery. Students offered a job have fewer arrests, and the gap keeps growing after the job ends." class="chart"></div>
+
+
+                <p class="for-leaders"><b>For leaders</b>One of the few causal results here: a summer jobs program reduced violent-crime arrests in a randomized trial. Fund pilots, and evaluate them.</p>
+                <details class="source">
+                    <summary>Source and notes</summary>
+                    <p>
+                        In 2012, Chicago used a lottery to choose which of <span data-stat="jobs-n-total">…</span> high-school applicants
+                        got a summer job. Chance alone decided who got the offer, so the two groups were alike before the program: the
+                        drop in arrests was <em>caused</em> by the job offer. <span data-stat="jobs-other">…</span>
+                    </p>
+                    <p>
+                        Heller, S. B. (2014). Summer jobs reduce violence among disadvantaged youth. <em>Science</em>, 346(6214),
+                        1219–1223. Data: ICPSR 100036 (doi.org/10.3886/E100036V3), CC BY 4.0.
+                        <span data-stat="jobs-n-offered">…</span> students were offered a job and <span data-stat="jobs-n-control">…</span>
+                        were not. Arrests are counted from police records and shown as a running total since the lottery. As in the
+                        paper, the "offered a job" line is adjusted for the school and gender group each student entered the lottery in
+                        and for their background (prior arrests, grades, attendance, neighborhood), because the lottery odds differed by
+                        group. The paper reports this result as a 43% decrease. The 95% confidence range is the span of results consistent
+                        with the data. This is one program in one city, so it shows what <em>can</em> work, not what every program will do.
+                        The public file hides students' race and gender for privacy, so we can't split the result by group.
+                    </p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHAT HAS WORKED: Becoming a Man randomized trials (Heller et al., 2017) -->
+    <section class="story" id="bam" data-phase="3">
+        <p class="step">Phase 3 · What has worked</p>
+        <h2>A school program for high-risk boys cut violent-crime arrests during the program year</h2>
+
+        <div class="viz-layout">
+            <div class="viz-side">
+                <aside class="takeaway" id="bam-takeaway" aria-live="polite"></aside>
+                <details class="explore">
+                    <summary>Filters &amp; detail</summary>
+                    <div class="explore-body">
+                        <div class="controls">
+                            <div class="control">
+                                <span class="control-label">Show</span>
+                                <div class="btn-group" id="bam-display" role="group" aria-label="Show">
+                                    <button data-value="violent" class="active">Violent-crime arrests</button>
+                                    <button data-value="types">Types of arrest</button>
+                                    <button data-value="after">After the program</button>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="hint">Hover a row for the numbers.</p>
+                    </div>
+                </details>
+            </div>
+            <div class="viz-main">
+                <div class="legend" id="bam-legend"></div>
+                <div id="bam-chart" role="figure" aria-label="Dot-and-line chart of the change in arrests per 100 boys offered the Becoming a Man program, compared with boys not offered it. Violent-crime arrests are lower during the program year in both trials. Property and drug arrests show no clear change, and the drop in violent-crime arrests is gone in the year after the program." class="chart"></div>
+
+                <p class="for-leaders"><b>For leaders</b>Two randomized trials found fewer violent-crime arrests among boys in the program. Fund it, and track whether the effect lasts.</p>
+                <details class="source">
+                    <summary>Source and notes</summary>
+                    <p>
+                        In both trials a lottery decided which boys were offered Becoming a Man (BAM), so chance alone separated the
+                        two groups. Study 1 had 2,740 boys in grades 7–10 at 18 Chicago schools. Study 2 had 2,064 boys in grades 9–10
+                        at 9 schools. The boys were at high risk of school failure; about 70% were Black and 30% Hispanic. We did not
+                        find results split by race in the parts of the paper we read, so this page does not show any.
+                    </p>
+                    <p>
+                        BAM is run in small groups (about 8 boys on average) during the school day. Study 1 offered 27 one-hour weekly
+                        sessions. Study 2 offered up to 45 sessions over two years. About half of the boys offered BAM attended at least
+                        one session. Dots show the change in arrests per 100 boys <em>offered</em> BAM compared with boys not offered it.
+                        Lines show the 95% range (the estimate plus or minus 1.96 standard errors, our calculation from Table IV). A
+                        filled dot means the range excludes no change; a hollow dot means it includes no change. "Other" means arrests
+                        that are not violent, property or drug.
+                    </p>
+                    <p>
+                        "About 40% fewer" is our calculation for boys who took part: the pooled effect for boys who attended
+                        (<span data-stat="bam-iv">…</span> fewer per 100) divided by the comparable not-offered rate
+                        (<span data-stat="bam-ccm">…</span> per 100). The paper reports 45–50% for the two strongest program years.
+                        Arrests come from Illinois State Police records (Study 1) and Chicago Police Department records (Study 2).
+                        Study 2 has no arrest data after the program, so the "After the program" view is Study 1 only.
+                    </p>
+                    <p>
+                        Heller, S. B., Shah, A. K., Guryan, J., Ludwig, J., Mullainathan, S., &amp; Pollack, H. A. (2017). Thinking,
+                        Fast and Slow? Some Field Experiments to Reduce Crime and Dropout in Chicago. <em>Quarterly Journal of
+                        Economics</em>, 132(1), 1. This is one program in one city. The records are not public, so we chart the
+                        published estimates.
+                    </p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHAT HAS WORKED: Head Start and the next generation (Barr & Gibbs, 2022) -->
+    <section class="story" id="headstart" data-phase="3">
+        <p class="step">Phase 3 · What has worked</p>
+        <h2>Where Head Start was available, the next generation in lower-education families had fewer arrests, convictions and probations</h2>
+
+        <div class="viz-layout">
+            <div class="viz-side">
+                <aside class="takeaway" id="headstart-takeaway" aria-live="polite"></aside>
+                <details class="explore">
+                    <summary>Filters &amp; detail</summary>
+                    <div class="explore-body">
+                        <div class="controls">
+                            <div class="control">
+                                <span class="control-label">Show</span>
+                                <div class="btn-group" id="headstart-display" role="group" aria-label="Show">
+                                    <button data-value="all" class="active">All children</button>
+                                    <button data-value="gender">Boys and girls</button>
+                                    <button data-value="race">Black and non-Black</button>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="hint">Hover a row for the numbers.</p>
+                    </div>
+                </details>
+            </div>
+            <div class="viz-main">
+                <div class="legend" id="headstart-legend"></div>
+                <div id="headstart-chart" role="figure" aria-label="Dot-and-line chart of the change in the chance of an arrest, conviction or probation, in percentage points, for children whose mothers grew up where Head Start was more available. The estimates for all children and for boys are below zero. The estimates for girls and for Black children are not clearly different from zero." class="chart"></div>
+
+                <p class="for-leaders"><b>For leaders</b>The effect showed up a generation later, mostly for boys in lower-education families.</p>
+                <details class="source">
+                    <summary>Source and notes</summary>
+                    <p>
+                        In the 1960s, Head Start funding reached some counties earlier and more than others. The study compares
+                        the children of mothers who grew up in those counties, using the National Longitudinal Survey of Youth
+                        1979 (mothers born 1960–64), its Children and Young Adults survey, and National Archives records of county
+                        Head Start funding. It compares counties, not children who did and did not enroll, so it shows what
+                        <em>availability</em> did, not what enrolling did.
+                    </p>
+                    <p>
+                        The main group is children whose maternal grandmothers did not finish high school, the families Head Start
+                        was aimed at (1,978 children). The comparison (placebo) group is children whose grandmothers finished more
+                        than high school, who were mostly not eligible. Its estimate is near zero
+                        (<span data-stat="hs-placebo">…</span> points), which is what you would expect if the effect comes from
+                        Head Start.
+                    </p>
+                    <p>
+                        "Crime" means any arrest, conviction or probation. It does <strong>not</strong> measure incarceration, the
+                        outcome used in Phase 2. Dots show the estimate. Lines show the 95% confidence range (the estimate plus or
+                        minus 1.96 standard errors, our calculation from the paper's standard errors). A line that crosses 0 means
+                        the study cannot rule out no change. "Group average" is the share of that group with any arrest, conviction
+                        or probation. The paper tests other ways of measuring Head Start availability (estimates for all children
+                        from −12.5 to −5.4 points) and other model specifications (−14.0 to −9.6 points), so the size of the effect
+                        varies, but it stays below zero.
+                    </p>
+                    <p>
+                        Barr, A., &amp; Gibbs, C. R. (2022). Breaking the Cycle? Intergenerational Effects of an Antipoverty Program
+                        in Early Childhood. <em>Journal of Political Economy</em>, 130(12), 3253. doi.org/10.1086/720764. Estimates
+                        are from Tables 2 and 3. This is one study. The county-level data behind it is restricted, so we chart the
+                        published estimates and can't recreate the analysis or show a county view.
+                    </p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ===================================================================
+         CLOSING
+         =================================================================== -->
+    <section class="story closing" id="closing" data-phase="3">
+        <p class="eyebrow">Phase 3 · Action plan</p>
+        <h2>From findings to action</h2>
+        <p class="note-causal">
+            Each action lists who can lead it, the evidence behind it, and what to track.
+            <span class="evidence-tag causal">Causal</span> evidence shows what a program caused.
+            <span class="evidence-tag descriptive">Descriptive</span> evidence shows where the gaps are, not what causes them,
+            so it tells you where to look and what to measure.
+        </p>
+        <div class="action-grid">
+            <article class="action-card">
+                <div class="action-head"><span class="action-num">1</span><span class="info-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M9 7.5V5.5h6v2M3 12.5h18"/></svg></span></div>
+                <h3>Fund summer youth employment, and evaluate it</h3>
+                <dl class="action-facts">
+                    <dt>Who leads</dt><dd>City and county workforce boards, school districts, local employers</dd>
+                    <dt>Evidence</dt><dd><span class="evidence-tag causal">Causal · randomized trial</span> Offering a summer job cut violent-crime arrests by <span data-stat="jobs-pct">…</span> over 16 months (Chicago, 2012). <a class="evidence-link" href="#jobs-chart">See the trial ↑</a></dd>
+                    <dt>Track</dt><dd>Arrests, attendance and graduation for participants vs. applicants not placed (use a lottery when oversubscribed).</dd>
+                </dl>
+            </article>
+            <article class="action-card">
+                <div class="action-head"><span class="action-num">2</span><span class="info-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="2.6"/><circle cx="16.5" cy="9" r="2.2"/><path d="M3 19c.5-3.2 2.4-5 5-5s4.5 1.8 5 5M14 14.3c.8-.3 1.6-.4 2.5-.3 2.2.2 3.8 1.9 4.2 4.7"/></svg></span></div>
+                <h3>Offer school-based group programs to boys at high risk</h3>
+                <dl class="action-facts">
+                    <dt>Who leads</dt><dd>School districts, youth-serving nonprofits, city and county youth agencies</dd>
+                    <dt>Evidence</dt><dd><span class="evidence-tag causal">Causal · randomized trial</span> In two Chicago trials, boys offered Becoming a Man had fewer violent-crime arrests during the program year. The drop did not last after the program year. <a class="evidence-link" href="#bam-chart">See the trials ↑</a></dd>
+                    <dt>Track</dt><dd>Violent-crime and total arrests, attendance and graduation for participants vs. students not placed (use a lottery when oversubscribed), for at least a year after the program ends.</dd>
+                </dl>
+            </article>
+            <article class="action-card">
+                <div class="action-head"><span class="action-num">3</span><span class="info-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6"/></svg></span></div>
+                <h3>Invest in early childhood, and track who benefits</h3>
+                <dl class="action-facts">
+                    <dt>Who leads</dt><dd>State and county early-childhood agencies, Head Start grantees, school districts</dd>
+                    <dt>Evidence</dt><dd><span class="evidence-tag causal">Causal · county comparison</span> Where Head Start was more available in the 1960s, the next generation in lower-education families was less likely to be arrested, convicted or on probation. The effect was clearest for boys and not clear for Black children alone. <a class="evidence-link" href="#headstart-chart">See the study ↑</a></dd>
+                    <dt>Track</dt><dd>Head Start enrollment, kindergarten readiness and grade repetition, by race and gender. Justice contact shows up much later, so use these as early signs.</dd>
+                </dl>
+            </article>
+            <article class="action-card">
+                <div class="action-head"><span class="action-num">4</span><span class="info-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M8.5 21v-7H7v-4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4h-1.5v7"/></svg></span></div>
+                <h3>Target prevention to boys, without leaving girls out</h3>
+                <dl class="action-facts">
+                    <dt>Who leads</dt><dd>School districts, youth-serving agencies, mentoring programs</dd>
+                    <dt>Evidence</dt><dd><span class="evidence-tag descriptive">Descriptive</span> Black boys are incarcerated the most at every family income level, and earn the least at most of them. <a class="evidence-link" href="#gender">See boys vs. girls ↗</a></dd>
+                    <dt>Track</dt><dd>Attendance, suspensions, graduation and juvenile-justice contact, broken out by race and gender.</dd>
+                </dl>
+            </article>
+            <article class="action-card">
+                <div class="action-head"><span class="action-num">5</span><span class="info-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.1 0 2.9 6 1.6 6 4.6 0 1.3-1.4 2.3-3 2.3-1.4 0-2.6-.6-3.2-1.6M12 6.5v11"/></svg></span></div>
+                <h3>Pair income supports with opportunity programs</h3>
+                <dl class="action-facts">
+                    <dt>Who leads</dt><dd>City councils, human services, school boards</dd>
+                    <dt>Evidence</dt><dd><span class="evidence-tag descriptive">Descriptive</span> The gap persists at every family income level and widens in dollars as income rises. <a class="evidence-link" href="#gap">See the dollar stacks ↗</a></dd>
+                    <dt>Track</dt><dd>Outcomes by race among families at the same income, not only overall averages.</dd>
+                </dl>
+            </article>
+            <article class="action-card">
+                <div class="action-head"><span class="action-num">6</span><span class="info-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span></div>
+                <h3>Act on your county's numbers</h3>
+                <dl class="action-facts">
+                    <dt>Who leads</dt><dd>County officials, school boards, local data offices</dd>
+                    <dt>Evidence</dt><dd><span class="evidence-tag descriptive">Descriptive</span> The gap ranges from near zero to over $25k across counties. <a class="evidence-link" href="#county">Look up your county ↗</a></dd>
+                    <dt>Track</dt><dd>Your county vs. the national median; set a local target and review it each year.</dd>
+                </dl>
+            </article>
+            <article class="action-card">
+                <div class="action-head"><span class="action-num">7</span><span class="info-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg></span></div>
+                <h3>Learn from counties with smaller gaps</h3>
+                <dl class="action-facts">
+                    <dt>Who leads</dt><dd>Regional networks, peer counties, state agencies</dd>
+                    <dt>Evidence</dt><dd><span class="evidence-tag descriptive">Descriptive</span> In a few counties the gap is near zero or reversed. <a class="evidence-link" href="#ranked">See the smallest gaps ↗</a></dd>
+                    <dt>Track</dt><dd>Partner with a peer county; compare programs, school policies and services.</dd>
+                </dl>
+            </article>
+        </div>
+
+        <!-- Organizations doing this work -->
+        <div class="orgs" id="orgs">
+            <h3>Organizations doing this work</h3>
+            <p class="note-causal">
+                Examples of organizations that run programs for children and families. A listing is not an endorsement: the evidence line says what has been measured.
+            </p>
+            <div class="action-grid">
+                <article class="action-card">
+                    <div class="action-head"><span class="info-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5M6 9.5V19h12V9.5"/></svg></span></div>
+                    <h3><a class="evidence-link" href="https://parentsasteachers.org/" target="_blank" rel="noopener">Parents as Teachers</a></h3>
+                    <dl class="action-facts">
+                        <dt>What they do</dt><dd>Parent educators visit families at home to build parenting skills, spot developmental delays early, prevent child abuse and neglect, and prepare children for school.</dd>
+                        <dt>Where</dt><dd>More than 1,000 local affiliates across the U.S. and abroad. Based in St. Louis, Missouri.</dd>
+                        <dt>Evidence</dt><dd>Rated an evidence-based home visiting model by the U.S. Department of Health and Human Services, for parenting and school readiness. No arrest results have been reported.</dd>
+                        <dt>Fits</dt><dd><a class="evidence-link" href="#headstart">Early childhood: see the Head Start study ↑</a></dd>
+                    </dl>
+                </article>
+                <article class="action-card">
+                    <div class="action-head"><span class="info-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="2.6"/><circle cx="16.5" cy="9" r="2.2"/><path d="M3 19c.5-3.2 2.4-5 5-5s4.5 1.8 5 5M14 14.3c.8-.3 1.6-.4 2.5-.3 2.2.2 3.8 1.9 4.2 4.7"/></svg></span></div>
+                    <h3><a class="evidence-link" href="https://www.youth-guidance.org/" target="_blank" rel="noopener">Youth Guidance</a></h3>
+                    <dl class="action-facts">
+                        <dt>What they do</dt><dd>A Chicago nonprofit that developed Becoming a Man (BAM): weekly one-hour group sessions during the school day where counselors help students notice their thinking and decide how to respond to conflict.</dd>
+                        <dt>Where</dt><dd>Began in Chicago Public Schools. BAM later started programming in Boston, Dallas, Kansas City, Los Angeles and London.</dd>
+                        <dt>Evidence</dt><dd>Two randomized trials found fewer violent-crime arrests during the program year.</dd>
+                        <dt>Fits</dt><dd><a class="evidence-link" href="#bam">School-based programs: see the BAM trials ↑</a></dd>
+                    </dl>
+                </article>
+                <article class="action-card">
+                    <div class="action-head"><span class="info-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10l9-5 9 5-9 5-9-5zM7 12.5V17c0 1 2.2 2.5 5 2.5s5-1.5 5-2.5v-4.5"/></svg></span></div>
+                    <h3><a class="evidence-link" href="https://headstart.gov/about-us/article/about-office-head-start" target="_blank" rel="noopener">Office of Head Start</a></h3>
+                    <dl class="action-facts">
+                        <dt>What they do</dt><dd>The federal office that funds and oversees Head Start, which provides early learning, health and family well-being services to children from birth to age 5 and to pregnant women.</dd>
+                        <dt>Where</dt><dd>About 1,600 local agencies in urban, suburban and rural communities.</dd>
+                        <dt>Evidence</dt><dd>A county comparison found fewer arrests, convictions and probations in the next generation of lower-education families, mostly boys. It measures Head Start's availability in the 1960s.</dd>
+                        <dt>Fits</dt><dd><a class="evidence-link" href="#headstart">Early childhood: see the Head Start study ↑</a></dd>
+                    </dl>
+                </article>
+            </div>
+        </div>
+
+        <!-- Using the briefing locally -->
+        <div class="local-steps" id="local-steps">
+            <h3>Using this data in your community</h3>
+            <ol>
+                <li><strong>Look up your county</strong> and note its gap and incarceration rates by race and gender. <a class="evidence-link" href="#county">Open the county lookup ↗</a></li>
+                <li><strong>Share the breakdown</strong> with school district, youth-services and juvenile-justice partners; the county profile has a <em>Copy summary</em> button for briefing notes.</li>
+                <li><strong>Choose an evidence-based program</strong> and build in an evaluation from day one.</li>
+                <li><strong>Track the same outcomes every year</strong>, by race and gender, and report them publicly.</li>
+            </ol>
+        </div>
+
+        <div class="restart-panel">
+            <p>Want to see it again, or show someone else from the start?</p>
+            <button class="btn-primary restart-big" data-restart><span aria-hidden="true">↺</span> Restart the experience</button>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <p>
+        Data: Opportunity Insights (opportunityinsights.org/data). Chetty, R., Hendren, N., Jones, M. R., &amp; Porter, S. R. (2020).
+        Race and Economic Opportunity in the United States: An Intergenerational Perspective. <em>Quarterly Journal of Economics</em>.
+    </p>
+    <p>Built with D3.js v7 · Kim Cortes-Martinez, Jacari Dillard, Noel Mendez · CS 1710</p>
+</footer>
+
+<!-- Shared tooltip (positioned by each chart) -->
+<div id="tooltip" class="tooltip" role="tooltip"></div>
+
+<!-- D3 v7 -->
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+
+<!-- Intro first, so the opening animation starts before the data loads -->
+<script src="js/intro.js"></script>
+<!-- One file per chart (classes), then helpers, then main.js which loads data and creates them -->
+<script src="js/incomeLadder.js"></script>
+<script src="js/rankChart.js"></script>
+<script src="js/gapChart.js"></script>
+<script src="js/countyScatter.js"></script>
+<script src="js/countyGenderGap.js"></script>
+<script src="js/countyMap.js"></script>
+<script src="js/jobsChart.js"></script>
+<script src="js/headStartChart.js"></script>
+<script src="js/bamChart.js"></script>
+<script src="js/takeaway.js"></script>
+<script src="js/storyFlow.js"></script>
+<script src="js/main.js"></script>
+<!-- Phases last: it starts the experience (Phase 1) -->
+<script src="js/phases.js"></script>
+<script src="js/titleLadder.js"></script>
+
+</body></html>
